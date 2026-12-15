@@ -1,0 +1,44 @@
+services:
+  datacapture_ros2:
+    build: .
+    image: agricultura_datacapture:jazzy
+    container_name: agricultura_datacapture_ros2
+    restart: unless-stopped
+    ports:
+      - "${DATACAPTURE_PORT:-8014}:8014"
+    # To test a real USB camera via usbipd-win + WSL 2 (UVC-enabled kernel), uncomment:
+    # privileged: true
+    volumes:
+      - ./captures:/data/captures
+      # - /dev:/dev
+      # Optional: mount a compiled custom_msgs workspace to record custom message types:
+      # - ./custom_msgs:/ros2_ws/custom_msgs:ro
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+      - ROS_STATIC_PEERS=${ROS_STATIC_PEERS:-}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      - DATACAPTURE_HOST=0.0.0.0
+      - DATACAPTURE_PORT=8014
+      - DATACAPTURE_FOLDER=/data/captures
+      - SIMULATE_CAMERA=${SIMULATE_CAMERA:-true}
+    networks:
+      - ros2_win_net
+
+  ros2_demo_publishers:
+    profiles: ["demo"]
+    build: .
+    image: agricultura_datacapture:jazzy
+    container_name: agricultura_demo_publishers
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+      - ROS_STATIC_PEERS=${ROS_STATIC_PEERS:-}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+    command: ["python3", "/ros2_ws/src/agricultura_datacapture/docker/demo_publishers.py"]
+    networks:
+      - ros2_win_net
+
+networks:
+  ros2_win_net:
+    driver: bridge

@@ -1,0 +1,37 @@
+services:
+  datacapture_ros2:
+    build: .
+    image: agricultura_datacapture:jazzy
+    container_name: agricultura_datacapture_ros2
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    privileged: true
+    volumes:
+      - ./captures:/data/captures
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+      - /ros2:/ros2:ro
+    device_cgroup_rules:
+      - 'c 189:* rmw' # USB
+      - 'c 81:* rmw' # Video / RealSense
+      - 'c 89:* rmw' # I2C (IMU MPU-9250)
+    group_add:
+      - "20" # dialout
+      - "44" # video
+      - "988" # i2c
+      - "989" # spi
+      - "986" # gpio
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+      - ROS_STATIC_PEERS=${ROS_STATIC_PEERS:-}
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - DATACAPTURE_HOST=${DATACAPTURE_HOST:-0.0.0.0}
+      - DATACAPTURE_PORT=${DATACAPTURE_PORT:-8014}
+      - DATACAPTURE_FOLDER=/data/captures
+      - SIMULATE_CAMERA=false
+      - CAMERA_SOURCE=ros2
+      - ROS_COLOR_TOPIC=/camera/camera/color/image_raw
+      - ROS_DEPTH_ALIGNED_TOPIC=/camera/camera/aligned_depth_to_color/image_raw
+      - ROS_DEPTH_RAW_TOPIC=/camera/camera/depth/image_rect_raw
