@@ -120,10 +120,10 @@ cd agricultura_datacapture
 | Feature | Path 1: ROS 2 Integrated Mode | Path 2: Standalone Access Point Mode (`ROBOTWIFI`) |
 | :--- | :--- | :--- |
 | **When to use** | A ROS 2 robot, tractor computer, or external sensor node is already running on a Wi-Fi/LAN network | No external ROS 2 node or router exists in the field (handheld, backpack, or standalone rig) |
-| **Raspberry Pi Wi-Fi role** | **Wi-Fi Client** (or Ethernet `eth0`) on the robot's network | **Wi-Fi Access Point** (`SSID: WiFi name`, `IP adress` with DHCP) |
+| **Raspberry Pi Wi-Fi role** | **Wi-Fi Client** (or Ethernet `eth0`) on the robot's network | **Wi-Fi Access Point** (`SSID: ROBOTWIFI`, `192.168.50.1/24` with DHCP) |
 | **Setup script** | `nmcli` / `nmtui` to join robot Wi-Fi | `sudo ./tools/setup_wifi_ap.sh` |
-| **Dashboard URL** | `http://<raspberry-ip>:8014` | `IP adress` |
-| **External ROS 2 topics** | Discovered and frame-synchronized automatically | Optional (off-board sensors can still join the raspberry Wi-Fi if desired) |
+| **Dashboard URL** | `http://<raspberry-ip>:8014` | `http://192.168.50.1:8014` |
+| **External ROS 2 topics** | Discovered and frame-synchronized automatically | Optional (off-board sensors can still join `ROBOTWIFI` if desired) |
 
 ---
 
@@ -217,7 +217,7 @@ chmod +x tools/setup_wifi_ap.sh
 sudo ./tools/setup_wifi_ap.sh
 ```
 
-> **SSH Warning:** If you run this command over an SSH session connected through `wlan0`, your SSH connection will drop as soon as `wlan0` switches from client mode to AP mode. Prefer executing it over an Ethernet cable (`eth0`), local monitor/keyboard, or inside `nohup`/`screen`, then connect your computer to the raspberry Wifi and SSH back in at `ssh <user>@"IP adress"`.
+> **SSH Warning:** If you run this command over an SSH session connected through `wlan0`, your SSH connection will drop as soon as `wlan0` switches from client mode to AP mode. Prefer executing it over an Ethernet cable (`eth0`), local monitor/keyboard, or inside `nohup`/`screen`, then connect your computer to `ROBOTWIFI` and SSH back in at `ssh <user>@192.168.50.1`.
 
 #### What `setup_wifi_ap.sh` Configures Automatically
 1. Verifies that `NetworkManager` (`nmcli`) is active.
@@ -227,17 +227,17 @@ sudo ./tools/setup_wifi_ap.sh
 
 | Parameter | Default Value |
 | :--- | :--- |
-| **Wi-Fi SSID** | raspberry wifi |
-| **Password (WPA2-PSK)** | wifi password |
+| **Wi-Fi SSID** | `ROBOTWIFI` |
+| **Password (WPA2-PSK)** | `1234567890` |
 | **Interface** | `wlan0` |
-| **Raspberry Pi Gateway IP** | (automatic DHCP server) |
+| **Raspberry Pi Gateway IP** | `192.168.50.1/24` (automatic DHCP server) |
 | **Band / Channel** | `2.4 GHz` (`bg`) / Channel `6` |
-| **Web Dashboard URL** |  |
+| **Web Dashboard URL** | `http://192.168.50.1:8014` |
 
 #### Customizing, Inspecting, and Reverting AP Mode
 - **Customize SSID, password, IP, band, or channel:**
   ```bash
-  sudo ./tools/setup_wifi_ap.sh --ssid MY_ROBOT_AP --password mysecurepass --ip "ip adress" --channel 6
+  sudo ./tools/setup_wifi_ap.sh --ssid MY_ROBOT_AP --password mysecurepass --ip 192.168.50.1/24 --channel 6
   ```
 - **Check AP status, connected devices, and DHCP leases:**
   ```bash
@@ -259,11 +259,11 @@ See [`tools/README.md`](tools/README.md) for additional tool details.
 
 ### 2.3 Operate Offline in the Field
 1. Power on the Raspberry Pi from the power bank and wait ~30–45 seconds for `ROBOTWIFI-AP` and the Docker container to start automatically.
-2. On your smartphone, tablet, or laptop, connect to the raspberry's Wi-Fi network.
-3. Open the url in any browser (works 100% offline).
+2. On your smartphone, tablet, or laptop, connect to Wi-Fi network **`ROBOTWIFI`** with password **`1234567890`**.
+3. Open **`http://192.168.50.1:8014`** in any browser (works 100% offline).
 4. Verify the 2 FPS live camera preview and the **`IMU Active`** badge.
 5. Select **`1. Aligned Video (RGB + Aligned Depth)`** or **`2. Unaligned Video (RGB + Raw Depth)`**, keep **`Record synchronized IMU (.csv)`** checked, and press **Start Recording**.
-6. Press **Stop Recording** when finished and download the consolidated `.zip` archive directly from the **ZIP Dataset Gallery** (or copy via `scp <user>@"your ip":~/agricultura_datacapture/captures/*.zip .`).
+6. Press **Stop Recording** when finished and download the consolidated `.zip` archive directly from the **ZIP Dataset Gallery** (or copy via `scp <user>@192.168.50.1:~/agricultura_datacapture/captures/*.zip .`).
 
 ---
 
