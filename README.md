@@ -149,16 +149,16 @@ ip -4 addr show wlan0
 ### 1.2 Build and Start the Container
 Choose the Compose file that matches your robot setup:
 
-- **Option A — This Raspberry Pi owns the RealSense camera directly (`docker-compose.yml`):**
-  Use when no other ROS 2 camera driver is running on the Raspberry Pi (`CAMERA_SOURCE=auto`):
+- **Option A — Standalone direct USB mode (`docker-compose.yml`, default):**
+  Use when this Raspberry Pi owns the RealSense camera directly via USB 3.0 + MPU-9250 I2C (`CAMERA_SOURCE=usb`, `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`):
   ```bash
   docker compose up -d --build
   ```
 
-- **Option B — Coexisting with an existing ROS 2 camera node on the same host (`docker-compose.rpi.yml`):**
-  Use when another container/node on the Raspberry Pi already runs `realsense2_camera_node` (prevents `Device or resource busy` USB errors). This uses `CAMERA_SOURCE=ros2`, `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, and mounts `/ros2:/ros2:ro` to load custom robot message definitions:
+- **Option B — Raspberry Pi deployment (`docker-compose.rpi.yml`):**
+  Defaults to standalone USB mode (`CAMERA_SOURCE=usb`, `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`) with host `/ros2` read-only mount and hardware groups. To coexist with an existing `realsense2_camera_node` container on the same host (preventing `Device or resource busy` USB errors), override the camera source to ROS 2 topics:
   ```bash
-  docker compose -f docker-compose.rpi.yml up -d --build
+  CAMERA_SOURCE=ros2 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp docker compose -f docker-compose.rpi.yml up -d --build
   ```
 
 ### 1.3 Match `ROS_DOMAIN_ID` and Middleware (RMW)
@@ -318,10 +318,10 @@ Each recording generates `dataset_<mode>_<timestamp>.zip` inside `captures/` (`<
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `ROS_DOMAIN_ID` | `0` | DDS domain ID shared with target ROS 2 nodes |
-| `RMW_IMPLEMENTATION` | `rmw_fastrtps_cpp` (`rmw_cyclonedds_cpp` in RPi compose) | ROS 2 middleware implementation |
+| `RMW_IMPLEMENTATION` | `rmw_fastrtps_cpp` | ROS 2 middleware implementation |
 | `ROS_AUTOMATIC_DISCOVERY_RANGE` | `SUBNET` | DDS discovery scope (`SUBNET`, `LOCALHOST`, `OFF`, `SYSTEM_DEFAULT`) |
 | `ROS_STATIC_PEERS` | `""` | Semicolon-separated peer IPs when multicast is blocked |
-| `CAMERA_SOURCE` | `auto` | `auto`, `usb`, `ros2`, or `simulate` |
+| `CAMERA_SOURCE` | `usb` | `usb`, `auto`, `ros2`, or `simulate` |
 | `SIMULATE_CAMERA` | `false` | Generate synthetic `640x480` 30 FPS frames when no camera is attached |
 | `DATACAPTURE_PORT` | `8014` | HTTP port for the NiceGUI web UI and `/video_feed` |
 
@@ -334,7 +334,7 @@ Each recording generates `dataset_<mode>_<timestamp>.zip` inside `captures/` (`<
 ## Testing on Windows / Demo Mode & Troubleshooting
 
 - **Windows Docker Desktop (WSL 2) & Demo Publishers:** See **[README_ROS2.md](README_ROS2.md)** for instructions on running `docker-compose.windows.yml --profile demo`, mounting custom ROS 2 message overlays (`/ros2_ws/custom_msgs`), and testing without physical hardware.
-- **`Device or resource busy` on RealSense USB:** Another process or ROS 2 camera node is holding `/dev/video*`. Either switch to `docker-compose.rpi.yml` (`CAMERA_SOURCE=ros2`) or stop the conflicting process (`sudo fuser -k /dev/video* && docker compose restart datacapture_ros2`).
+- **`Device or resource busy` on RealSense USB:** Another process or ROS 2 camera node is holding `/dev/video*`. Either switch to ROS 2 topic sharing (`CAMERA_SOURCE=ros2 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp docker compose -f docker-compose.rpi.yml up -d`) or stop the conflicting process (`sudo fuser -k /dev/video* && docker compose restart datacapture_ros2`).
 - **IMU not detected:** Verify `i2cdetect -y 1` shows `0x68` or `0x69` on the host before starting the container, and check 3.3 V / SDA / SCL wiring.
 - **Cannot see remote ROS 2 topics:** Confirm `ROS_DOMAIN_ID` and `RMW_IMPLEMENTATION` match on both machines, or set `ROS_STATIC_PEERS` if multicast is disabled on the Wi-Fi router.
 

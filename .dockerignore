@@ -1,0 +1,12 @@
+.git/
+__pycache__/
+*.py[cod]
+captures/
+tools/
+build/
+install/
+log/
+.venv/
+venv/
+.vscode/
+.idea/

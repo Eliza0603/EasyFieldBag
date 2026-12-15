@@ -30,16 +30,16 @@ Synchronized multimodal acquisition application (**Intel RealSense D435 + MPU-92
 ### Launching the Application on Raspberry Pi
 For a full step-by-step Raspberry Pi installation guide covering both operating modes (**ROS 2 network integration** and **standalone `ROBOTWIFI` Access Point**), see **[README.md](README.md)**.
 
-When running alongside an existing robot ROS 2 stack that already owns the RealSense camera via `realsense2_camera_node` and `rmw_cyclonedds_cpp`, use [docker-compose.rpi.yml](docker-compose.rpi.yml) (`CAMERA_SOURCE=ros2`):
-
-```bash
-docker compose -f docker-compose.rpi.yml up --build -d
-```
-
-On a standalone Raspberry Pi or Linux host **without** another RealSense ROS 2 driver running, use the default [docker-compose.yml](docker-compose.yml) (`network_mode: host`, `ipc: host`, `privileged: true`, `/dev:/dev`, `CAMERA_SOURCE=auto`):
+On a standalone Raspberry Pi or Linux host **without** another RealSense ROS 2 driver running, use the default [docker-compose.yml](docker-compose.yml) (`network_mode: host`, `ipc: host`, `privileged: true`, `/dev:/dev`, `CAMERA_SOURCE=usb`):
 
 ```bash
 docker compose up --build -d
+```
+
+When running alongside an existing robot ROS 2 stack that already owns the RealSense camera via `realsense2_camera_node` and `rmw_cyclonedds_cpp`, use [docker-compose.rpi.yml](docker-compose.rpi.yml) with `CAMERA_SOURCE=ros2`:
+
+```bash
+CAMERA_SOURCE=ros2 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp docker compose -f docker-compose.rpi.yml up --build -d
 ```
 Open the web dashboard at `http://<DEVICE_IP>:8014`. Captured `.zip` archives are stored in `./captures`.
 
@@ -155,13 +155,13 @@ Available launch arguments:
 ```bash
 ros2 launch agricultura_datacapture datacapture.launch.py \
   host:=0.0.0.0 port:=8014 capture_folder:=/data/captures \
-  simulate_camera:=false camera_source:=auto
+  simulate_camera:=false camera_source:=usb
 ```
 
 ### Camera Source Modes (`CAMERA_SOURCE`) and Live Topic Inspection
-- **`CAMERA_SOURCE=auto`** *(default)*: subscribes to ROS 2 topics (`/camera/camera/color/image_raw`, `/camera/camera/aligned_depth_to_color/image_raw`, `/camera/camera/depth/image_rect_raw`) if already advertised or if `pyrealsense2` is unavailable; otherwise opens USB directly.
-- **`CAMERA_SOURCE=ros2`**: reads exclusively from `sensor_msgs/msg/Image` topics (recommended when `realsense2_camera_node` already owns the USB device, avoiding `Device or resource busy`).
-- **`CAMERA_SOURCE=usb`** or **`simulate`**: forces direct USB access or synthetic frames.
+- **`CAMERA_SOURCE=usb`** *(default)*: opens the RealSense D435 directly over USB 3.0 via `pyrealsense2` (standalone mode, independent of external ROS 2 camera nodes).
+- **`CAMERA_SOURCE=auto`**: subscribes to ROS 2 topics (`/camera/camera/color/image_raw`, `/camera/camera/aligned_depth_to_color/image_raw`, `/camera/camera/depth/image_rect_raw`) if already advertised or if `pyrealsense2` is unavailable; otherwise opens USB directly.
+- **`CAMERA_SOURCE=ros2`** or **`simulate`**: reads exclusively from `sensor_msgs/msg/Image` topics (recommended when `realsense2_camera_node` already owns the USB device, avoiding `Device or resource busy`) or generates synthetic frames.
 - **Topic list with IP + Inspection Modal:** each discovered topic shows an **`IP: <source>`** badge (resolved passively via RTPS SPDP). Clicking any topic opens a modal displaying live decoded JSON payloads, message count, and rate (Hz) with an **Add to Recording** button.
 
 ---

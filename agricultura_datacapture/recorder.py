@@ -155,7 +155,7 @@ class VideoRecorder:
         capture_folder='captures',
         ros2_bridge=None,
         simulate_camera=False,
-        camera_source='auto',
+        camera_source='usb',
         ros_color_topic='/camera/camera/color/image_raw',
         ros_depth_aligned_topic='/camera/camera/aligned_depth_to_color/image_raw',
         ros_depth_raw_topic='/camera/camera/depth/image_rect_raw',
@@ -171,7 +171,7 @@ class VideoRecorder:
         self.capture_folder = capture_folder
         self.ros2_bridge = ros2_bridge
         self.simulate_camera = bool(simulate_camera)
-        self.camera_source = (camera_source or 'auto').strip().lower()
+        self.camera_source = (camera_source or 'usb').strip().lower()
         self.ros_color_topic = ros_color_topic
         self.ros_depth_aligned_topic = ros_depth_aligned_topic
         self.ros_depth_raw_topic = ros_depth_raw_topic

@@ -22,24 +22,17 @@ Deployment reference for the production setup running on the agricultural spraye
 
 ---
 
-## 2. Production Architecture and Coexistence with the `ros2` Container
+## 2. Production Architecture (Standalone USB Default & Optional `ros2` Coexistence)
 
-The Raspberry Pi already runs the primary **`ros2`** container (`~/ros2_compose/ros2_docker_v2.yml`), which manages locomotion, micro-ROS, GNSS, `rosbridge_websocket`, `web_video_server`, and the official RealSense camera driver (`realsense2_camera_node`).
+By default, [docker-compose.rpi.yml](docker-compose.rpi.yml) runs `agricultura_datacapture_ros2` in **standalone direct USB mode** (`CAMERA_SOURCE=usb`, `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`):
 
-To prevent exclusive USB locking conflicts (`Device or resource busy`) and access all sensors concurrently:
-
-1. **Shared ROS 2 Bus:**
-   - Both containers run with `network_mode: host`, `ipc: host`, `ROS_DOMAIN_ID=0`, and `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`.
-2. **RealSense D435 Camera Sharing via ROS 2 (`CAMERA_SOURCE=ros2`):**
-   - `/ros2/src/intellipulv/launch/intellipulv_microros.launch.py` inside the `ros2` container was configured (with backup preserved at `intellipulv_microros.launch.py.bak`) to publish color, raw depth, and color-aligned depth (`640x480x30`):
-     - RGB: `/camera/camera/color/image_raw`
-     - Aligned Depth to RGB: `/camera/camera/aligned_depth_to_color/image_raw`
-     - Raw Depth: `/camera/camera/depth/image_rect_raw`
-   - `agricultura_datacapture_ros2` subscribes to these three topics in `CAMERA_SOURCE=ros2` mode without taking exclusive control of the USB port from `camera_capture_node` and `web_video_server`.
-3. **Physical MPU-9250 IMU via I2C:**
+1. **Direct RealSense D435 USB Capture (`CAMERA_SOURCE=usb`):**
+   - `agricultura_datacapture_ros2` opens the Intel RealSense D435 directly over USB 3.0 via `pyrealsense2` without requiring an external `ros2` camera container or DDS image topics.
+2. **Physical MPU-9250 IMU via I2C:**
    - The container accesses `/dev/i2c-1` directly (`privileged: true`, `device_cgroup_rules: ['c 89:* rmw']`, group `988` `i2c`), automatically detecting the MPU-9250 at address **`0x68`** (`ID: 0x71`).
-4. **Custom Robot Packages (`/ros2:ro`):**
-   - `/ros2` is mounted read-only inside the container and sourced in `/ros_entrypoint.sh`, allowing the dashboard modal and recorder to inspect and log custom robot message types (e.g., `/gpsx` of type `gpsx/msg/Gpsx`).
+3. **Optional Coexistence with an External `ros2` Container (`CAMERA_SOURCE=ros2`):**
+   - If the primary **`ros2`** container (`~/ros2_compose/ros2_docker_v2.yml`) is also running `realsense2_camera_node` on the same host, switch `CAMERA_SOURCE=ros2` and `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` to prevent exclusive USB locking conflicts (`Device or resource busy`).
+   - `/ros2` is mounted read-only (`/ros2:ro`) and sourced in `/ros_entrypoint.sh`, allowing the dashboard modal and recorder to inspect and log custom robot message types (e.g., `/gpsx` of type `gpsx/msg/Gpsx`) when present on the ROS 2 bus.
 
 ---
 

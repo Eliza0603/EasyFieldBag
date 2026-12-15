@@ -29,8 +29,8 @@ def generate_launch_description():
     )
     camera_source_arg = DeclareLaunchArgument(
         'camera_source',
-        default_value=os.environ.get('CAMERA_SOURCE', 'auto'),
-        description='Camera source mode: auto, ros2, usb, or simulate'
+        default_value=os.environ.get('CAMERA_SOURCE', 'usb'),
+        description='Camera source mode: usb (default, standalone), auto, ros2, or simulate'
     )
     ros_color_topic_arg = DeclareLaunchArgument(
         'ros_color_topic',

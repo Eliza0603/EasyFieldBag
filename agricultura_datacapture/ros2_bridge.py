@@ -349,7 +349,7 @@ class ROS2TopicBridge:
                 'simulate_camera',
                 str(os.environ.get('SIMULATE_CAMERA', 'false')).strip().lower() in ('1', 'true', 'yes', 'on')
             )
-            self.node.declare_parameter('camera_source', os.environ.get('CAMERA_SOURCE', 'auto'))
+            self.node.declare_parameter('camera_source', os.environ.get('CAMERA_SOURCE', 'usb'))
             self.node.declare_parameter('ros_color_topic', os.environ.get('ROS_COLOR_TOPIC', '/camera/camera/color/image_raw'))
             self.node.declare_parameter('ros_depth_aligned_topic', os.environ.get('ROS_DEPTH_ALIGNED_TOPIC', '/camera/camera/aligned_depth_to_color/image_raw'))
             self.node.declare_parameter('ros_depth_raw_topic', os.environ.get('ROS_DEPTH_RAW_TOPIC', '/camera/camera/depth/image_rect_raw'))
@@ -409,7 +409,7 @@ class ROS2TopicBridge:
             'port': int(os.environ.get('DATACAPTURE_PORT', '8014')),
             'capture_folder': os.environ.get('DATACAPTURE_FOLDER', 'captures'),
             'simulate_camera': str(os.environ.get('SIMULATE_CAMERA', 'false')).lower() in ('1', 'true', 'yes', 'on'),
-            'camera_source': os.environ.get('CAMERA_SOURCE', 'auto'),
+            'camera_source': os.environ.get('CAMERA_SOURCE', 'usb'),
             'ros_color_topic': os.environ.get('ROS_COLOR_TOPIC', '/camera/camera/color/image_raw'),
             'ros_depth_aligned_topic': os.environ.get('ROS_DEPTH_ALIGNED_TOPIC', '/camera/camera/aligned_depth_to_color/image_raw'),
             'ros_depth_raw_topic': os.environ.get('ROS_DEPTH_RAW_TOPIC', '/camera/camera/depth/image_rect_raw'),

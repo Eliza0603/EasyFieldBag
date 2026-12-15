@@ -26,7 +26,7 @@ RUN pip3 install --no-cache-dir --break-system-packages --ignore-installed \
     "numpy<2" \
     "nicegui>=1.4.0" \
     "smbus2>=0.4.3" \
-    && (pip3 install --no-cache-dir --break-system-packages --ignore-installed "pyrealsense2>=2.55.1" || echo "[INFO] pyrealsense2 unavailable for this architecture; falling back to ROS 2 camera topics mode")
+    "pyrealsense2>=2.55.1"
 
 WORKDIR /ros2_ws
 COPY . /ros2_ws/src/agricultura_datacapture

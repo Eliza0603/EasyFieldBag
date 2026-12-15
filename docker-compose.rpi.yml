@@ -26,12 +26,12 @@ services:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
       - ROS_STATIC_PEERS=${ROS_STATIC_PEERS:-}
-      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       - DATACAPTURE_HOST=${DATACAPTURE_HOST:-0.0.0.0}
       - DATACAPTURE_PORT=${DATACAPTURE_PORT:-8014}
       - DATACAPTURE_FOLDER=/data/captures
-      - SIMULATE_CAMERA=false
-      - CAMERA_SOURCE=ros2
+      - SIMULATE_CAMERA=${SIMULATE_CAMERA:-false}
+      - CAMERA_SOURCE=${CAMERA_SOURCE:-usb}
       - ROS_COLOR_TOPIC=/camera/camera/color/image_raw
       - ROS_DEPTH_ALIGNED_TOPIC=/camera/camera/aligned_depth_to_color/image_raw
       - ROS_DEPTH_RAW_TOPIC=/camera/camera/depth/image_rect_raw

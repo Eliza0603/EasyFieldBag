@@ -10,10 +10,15 @@ services:
     volumes:
       - ./captures:/data/captures
       - /dev:/dev
+      - /run/udev:/run/udev:ro
       # Optional: mount a compiled custom_msgs workspace to record custom message types:
       # - ./custom_msgs:/ros2_ws/custom_msgs:ro
       # Optional: mount CycloneDDS config for multi-host networks without multicast:
       # - ./config/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+    device_cgroup_rules:
+      - 'c 189:* rmw' # USB
+      - 'c 81:* rmw' # Video / RealSense
+      - 'c 89:* rmw' # I2C (IMU MPU-9250)
     environment:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
@@ -23,6 +28,7 @@ services:
       - DATACAPTURE_PORT=${DATACAPTURE_PORT:-8014}
       - DATACAPTURE_FOLDER=/data/captures
       - SIMULATE_CAMERA=${SIMULATE_CAMERA:-false}
+      - CAMERA_SOURCE=${CAMERA_SOURCE:-usb}
 
   ros2_demo_publishers:
     profiles: ["demo"]
